@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>制作星空音乐明信片 · 星空礼品店（旅途分店）</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+  body {
+    font-family: "Noto Sans CJK SC","Noto Sans SC","Hiragino Sans","Yu Gothic",sans-serif;
+    background: #0b1026; color: #eef1f8;
+    display: flex; flex-direction: column; align-items: center;
+    min-height: 100vh; padding: 22px 14px 40px;
+  }
+  .wrap { width: min(94vw, 520px); }
+  h1 { font-size: 22px; margin: 6px 0 4px; letter-spacing: .04em; }
+  .sub { font-size: 13.5px; color: #aab2cc; line-height: 1.8; margin: 0 0 18px; }
+  .langrow { display: flex; gap: 8px; margin-bottom: 18px; }
+  .langrow button {
+    flex: 1; padding: 9px 0; font-size: 14px; border-radius: 9px; cursor: pointer;
+    border: 1px solid #39406a; background: #141a38; color: #c6cede;
+  }
+  .langrow button.on { border-color: #ffc93c; color: #ffc93c; font-weight: 700; }
+  .step {
+    background: #121839; border: 1px solid #232c5c; border-radius: 14px;
+    padding: 16px; margin-bottom: 14px;
+  }
+  .step.locked { opacity: .45; }
+  .step h2 { font-size: 16px; margin: 0 0 10px; }
+  .step h2 .n {
+    display: inline-block; width: 24px; height: 24px; line-height: 24px; text-align: center;
+    border-radius: 50%; background: #ffc93c; color: #1a2340; font-size: 13px; margin-right: 8px;
+  }
+  .step p { font-size: 13.5px; color: #aab2cc; line-height: 1.8; margin: 0 0 10px; }
+  .step p b { color: #eef1f8; }
+  input[type="text"], textarea {
+    width: 100%; font-size: 15px; padding: 11px 12px; border-radius: 10px;
+    border: 1px solid #39406a; background: #0a1030; color: #eef1f8; outline: none;
+    font-family: inherit;
+  }
+  input[type="text"]:focus, textarea:focus { border-color: #ffc93c; }
+  textarea { resize: vertical; min-height: 64px; line-height: 1.6; }
+  .btn {
+    display: block; width: 100%; font-size: 16px; padding: 13px 16px; border-radius: 12px;
+    cursor: pointer; border: 1px solid #ffc93c; background: #ffc93c; color: #1a2340;
+    font-weight: 700; letter-spacing: .04em; margin-top: 10px;
+  }
+  .btn.secondary { background: #12378c; border-color: #12378c; color: #fff; }
+  .btn.ghost { background: transparent; border-color: #39406a; color: #c6cede; font-weight: 400; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .count { font-size: 12px; color: #8b93b0; text-align: right; margin-top: 4px; }
+  .err { color: #ff9d9d; font-size: 13px; margin-top: 8px; min-height: 18px; }
+  .ok { color: #8fe3a8; font-size: 13px; margin-top: 8px; min-height: 18px; }
+  .tracks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .track {
+    border: 1px solid #39406a; border-radius: 10px; padding: 10px 12px; cursor: pointer;
+    background: #0a1030;
+  }
+  .track.on { border-color: #ffc93c; background: #1a2340; }
+  .track .tname { font-size: 15px; font-weight: 700; }
+  .track .tnote { font-size: 12px; color: #8b93b0; margin-top: 3px; line-height: 1.5; }
+  .track .tdur { font-size: 12px; color: #aab2cc; margin-top: 3px; }
+  #linkOut {
+    width: 100%; font-size: 13px; padding: 11px 12px; border-radius: 10px;
+    border: 1px solid #39406a; background: #0a1030; color: #8fe3a8;
+    font-family: ui-monospace, monospace; word-break: break-all;
+  }
+  .rowbtns { display: flex; gap: 8px; margin-top: 10px; }
+  .rowbtns .btn { margin-top: 0; }
+  .howto { font-size: 13px; color: #aab2cc; line-height: 2; }
+  .howto b { color: #eef1f8; }
+  .foot { font-size: 12px; color: #8b93b0; text-align: center; line-height: 1.8; margin-top: 20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="title">制作星空音乐明信片</h1>
+  <p class="sub" id="subtitle">做一张会唱歌的卡片，发给想念的人。收卡的人点开链接就能看，不用输码、不用登录。</p>
+
+  <div class="langrow" id="langRow">
+    <button type="button" data-lang="zh-CN" class="on">简体中文</button>
+    <button type="button" data-lang="zh-TW">繁體中文</button>
+    <button type="button" data-lang="en">English</button>
+  </div>
+
+  <div class="step" id="step1">
+    <h2><span class="n">1</span><span id="s1t">输入兑换码</span></h2>
+    <p id="s1p">兑换码在付款完成页面上能看到，购买确认邮件里也有一份（如果没收到，请检查垃圾邮件）。在制卡页面里它叫「解锁码」，和兑换码是同一个码。</p>
+    <input type="text" id="codeInput" autocomplete="off" placeholder="粘贴你的兑换码">
+    <button class="btn" id="unlockBtn" type="button">解锁制卡</button>
+    <div class="err" id="codeErr"></div>
+  </div>
+
+  <div class="step locked" id="step2">
+    <h2><span class="n">2</span><span id="s2t">写寄语，选音乐</span></h2>
+    <textarea id="msgInput" maxlength="50" placeholder="写一句寄语（最多 50 字）"></textarea>
+    <div class="count" id="count">0 / 50</div>
+    <div class="tracks" id="tracks"></div>
+  </div>
+
+  <div class="step locked" id="step3">
+    <h2><span class="n">3</span><span id="s3t">生成分享链接</span></h2>
+    <p id="s3p">链接里有你写的寄语、选的音乐和今天的日期。发给对方，对方点开就能看到卡片，不用再输码。</p>
+    <button class="btn" id="genBtn" type="button" disabled>生成我的音乐明信片链接</button>
+    <div id="result" style="display:none; margin-top: 12px;">
+      <input type="text" id="linkOut" readonly>
+      <div class="rowbtns">
+        <button class="btn" id="copyBtn" type="button">复制链接</button>
+        <button class="btn secondary" id="previewBtn" type="button">打开预览</button>
+      </div>
+      <a class="btn ghost" id="dlBtn" href="music-postcard-v1.mp4" download style="text-align:center; text-decoration:none;">下载视频留念（MP4）</a>
+      <div class="ok" id="copyOk"></div>
+    </div>
+  </div>
+
+  <div class="step">
+    <h2 id="howTitle">付款后怎么拿卡</h2>
+    <div class="howto" id="howBody">
+      <b>1.</b> 在商店付款（一次付费 3 美元，买断，不是订阅）。<br>
+      <b>2.</b> 付款完成页面上会显示兑换码，购买确认邮件里也有一份（没收到请检查垃圾邮件）。<br>
+      <b>3.</b> 打开这个制卡页面，输入兑换码解锁。<br>
+      <b>4.</b> 写一句寄语（最多 50 字），选一首音乐，生成链接。<br>
+      <b>5.</b> 把链接发给对方，对方点开就是一张会唱歌的卡片；视频文件可以另外下载留念。
+    </div>
+  </div>
+
+  <div class="foot" id="foot">音乐：Kevin MacLeod（CC-BY 免版税音乐） · 星空礼品店 · 旅途分店</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var MAXLEN = 50;
+  var TRACKS = [
+    { id: "avec-soin",   name: "Avec Soin",   note: { "zh-CN": "慢速轻柔钢琴", "zh-TW": "慢速輕柔鋼琴", "en": "Slow gentle piano" }, dur: "2:25" },
+    { id: "calmant",     name: "Calmant",     note: { "zh-CN": "缓慢半琶音主题", "zh-TW": "緩慢半琶音主題", "en": "Slow arpeggio theme" }, dur: "3:24" },
+    { id: "facile",      name: "Facile",      note: { "zh-CN": "缓慢从容的钢琴独奏", "zh-TW": "緩慢從容的鋼琴獨奏", "en": "Unhurried piano solo" }, dur: "3:32" },
+    { id: "reawakening", name: "Reawakening", note: { "zh-CN": "轻柔爱情主题", "zh-TW": "輕柔愛情主題", "en": "Gentle love theme" }, dur: "3:34" }
+  ];
+  var I18N = {
+    "zh-CN": {
+      title: "制作星空音乐明信片", subtitle: "做一张会唱歌的卡片，发给想念的人。收卡的人点开链接就能看，不用输码、不用登录。",
+      s1t: "输入兑换码", s1p: "兑换码在付款完成页面上能看到，购买确认邮件里也有一份（如果没收到，请检查垃圾邮件）。在制卡页面里它叫「解锁码」，和兑换码是同一个码。",
+      codePh: "粘贴你的兑换码", unlock: "解锁制卡", codeEmpty: "请先粘贴兑换码。", unlocked: "已解锁，可以制卡了。",
+      s2t: "写寄语，选音乐", msgPh: "写一句寄语（最多 50 字）",
+      s3t: "生成分享链接", s3p: "链接里有你写的寄语、选的音乐和今天的日期。发给对方，对方点开就能看到卡片，不用再输码。",
+      gen: "生成我的音乐明信片链接", copy: "复制链接", preview: "打开预览", dl: "下载视频留念（MP4）",
+      copied: "链接已复制，去发给对方吧。", copyFail: "复制失败，请长按链接手动复制。",
+      howTitle: "付款后怎么拿卡",
+      how: "<b>1.</b> 在商店付款（一次付费 3 美元，买断，不是订阅）。<br><b>2.</b> 付款完成页面上会显示兑换码，购买确认邮件里也有一份（没收到请检查垃圾邮件）。<br><b>3.</b> 打开这个制卡页面，输入兑换码解锁。<br><b>4.</b> 写一句寄语（最多 50 字），选一首音乐，生成链接。<br><b>5.</b> 把链接发给对方，对方点开就是一张会唱歌的卡片；视频文件可以另外下载留念。",
+      foot: "音乐：Kevin MacLeod（CC-BY 免版税音乐） · 星空礼品店 · 旅途分店"
+    },
+    "zh-TW": {
+      title: "製作星空音樂明信片", subtitle: "做一張會唱歌的卡片，發給想念的人。收卡的人點開連結就能看，不用輸碼、不用登入。",
+      s1t: "輸入兌換碼", s1p: "兌換碼在付款完成頁面上能看到，購買確認郵件裡也有一份（如果沒收到，請檢查垃圾郵件）。在製卡頁面裡它叫「解鎖碼」，和兌換碼是同一個碼。",
+      codePh: "貼上你的兌換碼", unlock: "解鎖製卡", codeEmpty: "請先貼上兌換碼。", unlocked: "已解鎖，可以製卡了。",
+      s2t: "寫寄語，選音樂", msgPh: "寫一句寄語（最多 50 字）",
+      s3t: "生成分享連結", s3p: "連結裡有你寫的寄語、選的音樂和今天的日期。發給對方，對方點開就能看到卡片，不用再輸碼。",
+      gen: "生成我的音樂明信片連結", copy: "複製連結", preview: "打開預覽", dl: "下載影片留念（MP4）",
+      copied: "連結已複製，去發給對方吧。", copyFail: "複製失敗，請長按連結手動複製。",
+      howTitle: "付款後怎麼拿卡",
+      how: "<b>1.</b> 在商店付款（一次付費 3 美元，買斷，不是訂閱）。<br><b>2.</b> 付款完成頁面上會顯示兌換碼，購買確認郵件裡也有一份（沒收到請檢查垃圾郵件）。<br><b>3.</b> 打開這個製卡頁面，輸入兌換碼解鎖。<br><b>4.</b> 寫一句寄語（最多 50 字），選一首音樂，生成連結。<br><b>5.</b> 把連結發給對方，對方點開就是一張會唱歌的卡片；影片檔案可以另外下載留念。",
+      foot: "音樂：Kevin MacLeod（CC-BY 免版稅音樂） · 星空禮品店 · 旅途分店"
+    },
+    "en": {
+      title: "Make a Starry Music Postcard", subtitle: "Make a card that sings, and send it to someone you miss. They just tap the link — no code, no login.",
+      s1t: "Enter your redemption code", s1p: "Your code appears on the payment confirmation page and in your order confirmation email (check spam if you can't find it). On this page it is called the “unlock code” — it is the same code.",
+      codePh: "Paste your redemption code", unlock: "Unlock card maker", codeEmpty: "Please paste your code first.", unlocked: "Unlocked — you can make your card now.",
+      s2t: "Write a message, pick music", msgPh: "Write a message (up to 50 characters)",
+      s3t: "Generate your share link", s3p: "The link carries your message, your music choice, and today's date. Send it to them — they tap it and the card opens, no code needed.",
+      gen: "Generate my music postcard link", copy: "Copy link", preview: "Open preview", dl: "Download the video keepsake (MP4)",
+      copied: "Link copied — go send it to them.", copyFail: "Copy failed — long-press the link to copy it manually.",
+      howTitle: "How to get your card after paying",
+      how: "<b>1.</b> Pay in the shop (one-time $3.00, yours forever — not a subscription).<br><b>2.</b> Your code appears on the payment confirmation page and in your order confirmation email (check spam if it is missing).<br><b>3.</b> Open this maker page and enter the code to unlock it.<br><b>4.</b> Write a message (up to 50 characters), pick a track, generate the link.<br><b>5.</b> Send the link to them — they tap it and get a card that sings; the video file is a separate keepsake download.",
+      foot: "Music: Kevin MacLeod (CC-BY royalty-free) · Starry Sky Gift Shop · Travel Branch"
+    }
+  };
+
+  var lang = "zh-CN";
+  var trackId = "avec-soin";
+  var unlocked = false;
+  var generatedLink = "";
+
+  var $ = function(id){ return document.getElementById(id); };
+  var codeInput = $("codeInput"), unlockBtn = $("unlockBtn"), codeErr = $("codeErr");
+  var msgInput = $("msgInput"), countEl = $("count"), tracksEl = $("tracks");
+  var genBtn = $("genBtn"), resultEl = $("result"), linkOut = $("linkOut");
+  var copyBtn = $("copyBtn"), previewBtn = $("previewBtn"), copyOk = $("copyOk");
+
+  function applyLang(){
+    var T = I18N[lang];
+    document.documentElement.lang = lang === "en" ? "en" : (lang === "zh-TW" ? "zh-Hant" : "zh-Hans");
+    $("title").textContent = T.title;
+    $("subtitle").textContent = T.subtitle;
+    $("s1t").textContent = T.s1t; $("s1p").textContent = T.s1p;
+    codeInput.placeholder = T.codePh; unlockBtn.textContent = T.unlock;
+    $("s2t").textContent = T.s2t; msgInput.placeholder = T.msgPh;
+    $("s3t").textContent = T.s3t; $("s3p").textContent = T.s3p;
+    genBtn.textContent = T.gen; copyBtn.textContent = T.copy;
+    previewBtn.textContent = T.preview; $("dlBtn").textContent = T.dl;
+    $("howTitle").textContent = T.howTitle; $("howBody").innerHTML = T.how;
+    $("foot").textContent = T.foot;
+    document.querySelectorAll("#langRow button").forEach(function(b){
+      b.classList.toggle("on", b.getAttribute("data-lang") === lang);
+    });
+    renderTracks();
+  }
+  function renderTracks(){
+    tracksEl.innerHTML = "";
+    TRACKS.forEach(function(tr){
+      var d = document.createElement("div");
+      d.className = "track" + (tr.id === trackId ? " on" : "");
+      d.setAttribute("role", "button");
+      d.innerHTML = '<div class="tname">' + tr.name + '</div>' +
+        '<div class="tnote">' + tr.note[lang] + '</div>' +
+        '<div class="tdur">' + tr.dur + '</div>';
+      d.addEventListener("click", function(){
+        if (!unlocked) return;
+        trackId = tr.id;
+        renderTracks();
+      });
+      tracksEl.appendChild(d);
+    });
+  }
+  document.querySelectorAll("#langRow button").forEach(function(b){
+    b.addEventListener("click", function(){ lang = b.getAttribute("data-lang"); applyLang(); });
+  });
+
+  msgInput.addEventListener("input", function(){
+    countEl.textContent = msgInput.value.length + " / " + MAXLEN;
+  });
+
+  unlockBtn.addEventListener("click", function(){
+    var code = (codeInput.value || "").trim();
+    if (!code) { codeErr.textContent = I18N[lang].codeEmpty; return; }
+    unlocked = true;
+    codeErr.textContent = "";
+    codeInput.disabled = true;
+    unlockBtn.disabled = true;
+    unlockBtn.textContent = I18N[lang].unlocked;
+    $("step2").classList.remove("locked");
+    $("step3").classList.remove("locked");
+    genBtn.disabled = false;
+    msgInput.focus();
+  });
+
+  genBtn.addEventListener("click", function(){
+    if (!unlocked) return;
+    var today = new Date();
+    var dateStr = today.getFullYear() + "-" + String(today.getMonth()+1).padStart(2,"0") + "-" + String(today.getDate()).padStart(2,"0");
+    var base = location.href.split("?")[0].replace(/make\.html$/, "card.html");
+    if (base.indexOf("card.html") === -1) base = location.href.split("?")[0] + "card.html";
+    var params = new URLSearchParams();
+    params.set("msg", (msgInput.value || "").trim().slice(0, MAXLEN));
+    params.set("track", trackId);
+    params.set("date", dateStr);
+    params.set("lang", lang);
+    generatedLink = base + "?" + params.toString();
+    linkOut.value = generatedLink;
+    resultEl.style.display = "block";
+    copyOk.textContent = "";
+    linkOut.focus();
+    linkOut.select();
+  });
+
+  copyBtn.addEventListener("click", function(){
+    var done = function(ok){
+      copyOk.textContent = ok ? I18N[lang].copied : I18N[lang].copyFail;
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(generatedLink).then(function(){ done(true); }, function(){ done(false); });
+    } else {
+      linkOut.focus(); linkOut.select();
+      try { done(document.execCommand("copy")); } catch(e){ done(false); }
+    }
+  });
+  previewBtn.addEventListener("click", function(){
+    if (generatedLink) window.open(generatedLink, "_blank");
+  });
+
+  applyLang();
+})();
+</script>
+</body>
+</html>
