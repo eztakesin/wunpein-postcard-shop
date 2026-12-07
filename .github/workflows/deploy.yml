@@ -22,7 +22,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p dl site
-          gh release download v1 --repo ${{ github.repository }} --dir dl
+          gh release download v2 --repo ${{ github.repository }} --dir dl
           for z in dl/*.zip; do unzip -q -o "$z" -d site; done
           ls site
       - uses: actions/configure-pages@v5
